@@ -1,9 +1,3 @@
-"""Dashboard Streamlit : dividendes et opportunités d'achat.
-
-Source : classeur Google Sheets (onglet « Dividendes »), lu via son identifiant.
-L'identifiant est lu dans les secrets Streamlit (SHEET_ID), jamais dans le code.
-Le classeur doit être partagé en « Tous les utilisateurs disposant du lien : lecteur ».
-"""
 import datetime as dt
 import io
 import re
@@ -93,7 +87,6 @@ def secret(cle: str):
 
 
 def url_feuille():
-    """URL CSV de la feuille : SHEET_ID (+ SHEET_NAME / SHEET_GID) ou, à défaut, SHEET_CSV_URL."""
     sid = secret("SHEET_ID")
     if sid:
         gid = secret("SHEET_GID")
@@ -104,15 +97,13 @@ def url_feuille():
     return secret("SHEET_CSV_URL")
 
 
-@st.cache_data(ttl=600, show_spinner="Lecture de la feuille Google Sheets…")
+@st.cache_data(ttl=600, show_spinner="Lecture…")
 def charger_url(url: str) -> pd.DataFrame:
     req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
     with urllib.request.urlopen(req, timeout=30) as r:
         texte = r.read().decode("utf-8-sig")
     if texte.lstrip()[:1] == "<":
-        raise ValueError("Google a renvoyé une page web et non les données : vérifiez que le classeur est "
-                         "partagé en « Tous les utilisateurs disposant du lien : lecteur », "
-                         "et que le nom de l'onglet est correct.")
+        raise ValueError("error")
     return pd.read_csv(io.StringIO(texte), header=None, dtype=str, keep_default_na=False)
 
 
